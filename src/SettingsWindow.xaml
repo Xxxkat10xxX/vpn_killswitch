@@ -1,0 +1,584 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VPN Kill Switch" Width="1000" Height="720" MinWidth="820" MinHeight="500"
+        WindowStartupLocation="CenterScreen" Background="#F4F6FA"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="#101828"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Window.Resources>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- ===== текст ===== -->
+    <Style x:Key="H1" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="26"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+    </Style>
+    <Style x:Key="Sub" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#667085"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,6,0,22"/>
+    </Style>
+    <Style x:Key="H2" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Lbl" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#344054"/>
+      <Setter Property="Margin" Value="0,16,0,6"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Foreground" Value="#667085"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+
+    <!-- ===== карточка ===== -->
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#E4E7EC"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="22,20"/>
+      <Setter Property="Margin" Value="0,0,0,16"/>
+    </Style>
+
+    <!-- ===== кнопки ===== -->
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="Foreground" Value="#344054"/>
+      <Setter Property="BorderBrush" Value="#D0D5DD"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F2F4F7"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#E4E7EC"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="20,10"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="#2563EB" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1D4ED8"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#1E40AF"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ===== поля ввода (Tag = подсказка в пустом поле) ===== -->
+    <Style TargetType="TextBox">
+      <Setter Property="Padding" Value="10,8"/>
+      <Setter Property="BorderBrush" Value="#D0D5DD"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+              <Grid>
+                <!-- Padding TextBox применяется внутри PART_ContentHost, поэтому снаружи отступа нет -->
+                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"
+                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                <TextBlock x:Name="ph" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="#98A2B3"
+                           Margin="{TemplateBinding Padding}" Padding="2,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Text" Value=""><Setter TargetName="ph" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#98A2B3"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#2563EB"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ===== выпадающий список ===== -->
+    <Style x:Key="ComboToggle" TargetType="ToggleButton">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="b" Background="White" BorderBrush="#D0D5DD" BorderThickness="1" CornerRadius="8">
+              <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE70D;" FontSize="11" Foreground="#667085"
+                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#98A2B3"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#2563EB"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Style="{StaticResource ComboToggle}" Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                Margin="12,9,36,9" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                     Focusable="False" PopupAnimation="Fade">
+                <Border Background="White" BorderBrush="#D0D5DD" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Padding="4"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="300">
+                  <ScrollViewer><ItemsPresenter/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="10,8">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="#F2F4F7"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#EEF4FF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ===== списки ===== -->
+    <Style TargetType="ListBox">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#D0D5DD"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBox">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="4">
+              <Grid>
+                <ScrollViewer Focusable="False"><ItemsPresenter/></ScrollViewer>
+                <TextBlock x:Name="empty" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="#98A2B3"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" TextAlignment="Center" TextWrapping="Wrap" Margin="16"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="HasItems" Value="False"><Setter TargetName="empty" Property="Visibility" Value="Visible"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="10,8" Margin="0,1">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F9FAFB"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#EEF4FF"/><Setter Property="Foreground" Value="#1D4ED8"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ===== переключатель ===== -->
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Background="Transparent">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ContentPresenter VerticalAlignment="Center" Margin="0,0,20,0"/>
+              <Border x:Name="track" Grid.Column="1" Width="44" Height="24" CornerRadius="12" Background="#D0D5DD" VerticalAlignment="Center">
+                <Ellipse x:Name="thumb" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="3,0"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="#2563EB"/>
+                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ===== навигация ===== -->
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="GroupName" Value="nav"/>
+      <Setter Property="Foreground" Value="#344054"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="12,10" Margin="0,0,0,4">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F2F4F7"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#EEF4FF"/>
+                <Setter Property="Foreground" Value="#1D4ED8"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="NavIcon" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Width" Value="30"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+    </Style>
+
+    <Style x:Key="Line" TargetType="Border">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Background" Value="#EAECF0"/>
+      <Setter Property="Margin" Value="0,16"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="250"/>
+      <ColumnDefinition/>
+    </Grid.ColumnDefinitions>
+
+    <!-- ================= боковая панель ================= -->
+    <Border Background="White" BorderBrush="#E4E7EC" BorderThickness="0,0,1,0">
+      <DockPanel Margin="16,22,16,18">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,26">
+          <Border Width="40" Height="40" CornerRadius="11" Background="#2563EB">
+            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xEA18;" Foreground="White" FontSize="20"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="VPN Kill Switch" FontWeight="SemiBold" FontSize="15.5"/>
+            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+              <Ellipse x:Name="SideDot" Width="8" Height="8" Fill="#98A2B3" VerticalAlignment="Center"/>
+              <TextBlock x:Name="SideStatus" Text="…" FontSize="12.5" Foreground="#667085" Margin="6,0,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="8,0,0,0">
+          <TextBlock Margin="0,0,0,8"><Hyperlink x:Name="LinkLog" Foreground="#667085" TextDecorations="{x:Null}">Журнал событий</Hyperlink></TextBlock>
+          <TextBlock><Hyperlink x:Name="LinkIni" Foreground="#667085" TextDecorations="{x:Null}">Файл config.ini</Hyperlink></TextBlock>
+        </StackPanel>
+
+        <StackPanel>
+          <RadioButton x:Name="NavOverview" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;"/><TextBlock Text="Обзор"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="NavVpn" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE774;"/><TextBlock Text="VPN"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="NavApps" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE71D;"/><TextBlock Text="Приложения"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="NavProtection" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE72E;"/><TextBlock Text="Защита"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="NavNotify" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xEA8F;"/><TextBlock Text="Уведомления"/></StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ================= содержимое ================= -->
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#E4E7EC" BorderThickness="0,1,0,0" Padding="32,14">
+        <DockPanel>
+          <Button x:Name="BtnSave" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Сохранить и применить"/>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock x:Name="SavedIcon" FontFamily="{StaticResource Icons}" Text="&#xE73E;" Foreground="#16A34A" FontSize="14"
+                       VerticalAlignment="Center" Visibility="Collapsed" Margin="0,0,8,0"/>
+            <TextBlock x:Name="SavedText" Foreground="#16A34A" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="36,30,36,20" MaxWidth="780" HorizontalAlignment="Left">
+
+          <!-- ===== Обзор ===== -->
+          <StackPanel x:Name="PageOverview">
+            <TextBlock Style="{StaticResource H1}" Text="Обзор"/>
+            <TextBlock Style="{StaticResource Sub}" Text="Состояние защиты обновляется в реальном времени."/>
+
+            <Border x:Name="StatusCard" CornerRadius="16" Padding="24" Margin="0,0,0,16" BorderThickness="1" Background="#ECFDF3" BorderBrush="#ABEFC6">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border x:Name="StatusIconBg" Width="56" Height="56" CornerRadius="28" Background="#16A34A" VerticalAlignment="Center">
+                  <TextBlock x:Name="StatusIcon" FontFamily="{StaticResource Icons}" Text="&#xE73E;" FontSize="24" Foreground="White"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="18,0,16,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="StatusTitle" FontSize="22" FontWeight="SemiBold" Text="…"/>
+                  <TextBlock x:Name="StatusReason" Foreground="#475467" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Button x:Name="BtnCheck" Grid.Column="2" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72C;" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Normal"/>
+                    <TextBlock Text="Проверить сейчас"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <UniformGrid Columns="3" Margin="0,0,-12,0">
+              <Border Style="{StaticResource Card}" Margin="0,0,12,16">
+                <StackPanel>
+                  <TextBlock Text="VPN-адаптер" Foreground="#667085" FontSize="13"/>
+                  <TextBlock x:Name="StatLocal" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="StatLocalSub" Foreground="#667085" FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,0,12,16">
+                <StackPanel>
+                  <TextBlock Text="Внешний IP" Foreground="#667085" FontSize="13"/>
+                  <TextBlock x:Name="StatPublic" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="StatPublicSub" Foreground="#667085" FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,0,12,16">
+                <StackPanel>
+                  <TextBlock Text="Под защитой" Foreground="#667085" FontSize="13"/>
+                  <TextBlock x:Name="StatApps" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="StatAppsSub" Foreground="#667085" FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Когда доступ закрывается"/>
+                <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,8,0,0" LineHeight="22"
+                           Text="• VPN отключился, сменился IP или трафик пошёл мимо туннеля — мгновенно&#x0a;• Закрыта крышка ноутбука, сон или блокировка экрана (Win+L)&#x0a;• При сбое самой программы — запреты остаются в силе&#x0a;Доступ открывается снова только после успешной проверки IP."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ===== VPN ===== -->
+          <StackPanel x:Name="PageVpn" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource H1}" Text="VPN"/>
+            <TextBlock Style="{StaticResource Sub}" Text="Доступ к приложениям открыт, только когда выполнены все условия ниже. Если хоть одно нарушено — приложения закрываются и не запускаются."/>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="VPN-адаптер"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Выберите туннель — адрес и имя подставятся автоматически. ★ отмечен адаптер, через который сейчас идёт интернет."/>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <ComboBox x:Name="CbAdapter"/>
+                  <Button x:Name="BtnRefresh" Grid.Column="1" Margin="10,0,0,0" ToolTip="Обновить список">
+                    <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72C;" FontWeight="Normal"/>
+                  </Button>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Локальный IP туннеля"/>
+                    <TextBox x:Name="TbAllowed" Tag="например 10.8.0.2"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource Lbl}" Text="Имя адаптера (необязательно)"/>
+                    <TextBox x:Name="TbAdapter" Tag="например wg0"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Локальный IP — адрес адаптера на этом компьютере (обычно 10.x, 172.16–31.x, 192.168.x), несколько — через запятую. Если указано имя, IP должен быть именно на этом адаптере."/>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Внешний IP"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Адрес, который видят сайты при включённом VPN. Проверяется сразу при изменении сети, после сна и периодически. Можно оставить пустым."/>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox x:Name="TbPublic" Tag="например 203.0.113.10"/>
+                  <Button x:Name="BtnDetect" Grid.Column="1" Margin="10,0,0,0" Content="Определить текущий"/>
+                </Grid>
+                <TextBlock x:Name="PublicNow" FontSize="13" Margin="0,8,0,0" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <CheckBox x:Name="ChkRoute" Style="{StaticResource Switch}">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="Интернет только через туннель"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Маршрут в интернет должен идти через VPN-адаптер. Выключите, если VPN работает в режиме раздельного туннелирования (split tunnel)."/>
+                  </StackPanel>
+                </CheckBox>
+                <TextBlock Style="{StaticResource Lbl}" Text="Адрес для проверки маршрута"/>
+                <TextBox x:Name="TbRouteHost" Width="220" HorizontalAlignment="Left" Tag="1.1.1.1"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ===== Приложения ===== -->
+          <StackPanel x:Name="PageApps" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource H1}" Text="Приложения"/>
+            <TextBlock Style="{StaticResource Sub}" Text="Что блокировать, пока VPN не подтверждён. Заблокированное приложение не запускается и закрывается при любом сбое VPN."/>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="По пути"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Папка — все .exe внутри неё. Можно указать просто имя exe без пути (например CalculatorApp.exe) — тогда оно блокируется в любой папке."/>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <ListBox x:Name="LbTargets" Height="176" Tag="Пока ничего не выбрано"/>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0" Width="180">
+                    <Button x:Name="BtnRunning" Style="{StaticResource Primary}" Padding="12,9" Margin="0,0,0,8" HorizontalAlignment="Stretch" Content="Из запущенных…"/>
+                    <Button x:Name="BtnFolder" Margin="0,0,0,8" HorizontalAlignment="Stretch" Content="Папка…"/>
+                    <Button x:Name="BtnExe" Margin="0,0,0,8" HorizontalAlignment="Stretch" Content="Файл .exe…"/>
+                    <Button x:Name="BtnDelTarget" HorizontalAlignment="Stretch" Content="Удалить"/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="По имени из Диспетчера задач"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Блокируются все процессы с таким именем: описание файла, название продукта или имя exe, включая русские названия приложений из Store. Шаблоны: * — любые символы, ? — один символ."/>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <ListBox x:Name="LbNames" Height="120" Tag="Пока ничего не добавлено"/>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0" Width="180">
+                    <Button x:Name="BtnDelName" HorizontalAlignment="Stretch" Content="Удалить"/>
+                  </StackPanel>
+                </Grid>
+                <Grid Margin="0,10,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox x:Name="TbNewName" Tag="например *Telegram* или Калькулятор"/>
+                  <Button x:Name="BtnAddName" Grid.Column="1" Margin="12,0,0,0" Width="180" Content="Добавить"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ===== Защита ===== -->
+          <StackPanel x:Name="PageProtection" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource H1}" Text="Защита"/>
+            <TextBlock Style="{StaticResource Sub}" Text="Способы блокировки. Рекомендуется оставить всё включённым."/>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <CheckBox x:Name="ChkFileLock" Style="{StaticResource Switch}">
+                  <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Запрет запуска на уровне файла"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Windows не может создать процесс никаким способом, включая приложения из Microsoft Store."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Style="{StaticResource Line}"/>
+                <CheckBox x:Name="ChkFw" Style="{StaticResource Switch}">
+                  <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Брандмауэр: трафик только через VPN"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Правила на уровне ядра, действуют даже когда программа не запущена. Нужен локальный IP туннеля."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Style="{StaticResource Line}"/>
+                <CheckBox x:Name="ChkKillDesc" Style="{StaticResource Switch}">
+                  <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Закрывать всё, что запустило приложение"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Включая сторонние программы, например открытый им браузер."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Style="{StaticResource Line}"/>
+                <CheckBox x:Name="ChkWinL" Style="{StaticResource Switch}">
+                  <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Блокировать при блокировке экрана (Win+L)"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="После входа доступ откроется только после повторной проверки IP. Закрытие крышки и сон блокируют всегда."/>
+                  </StackPanel>
+                </CheckBox>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Тайминги"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Задержка разблокировки, мс"/>
+                    <TextBox x:Name="TbUnlock"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Сколько VPN должен стабильно работать."/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource Lbl}" Text="Проверка внешнего IP, с"/>
+                    <TextBox x:Name="TbPubInt"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Плюс сразу при смене сети."/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="4">
+                    <TextBlock Style="{StaticResource Lbl}" Text="Опрос сети, мс"/>
+                    <TextBox x:Name="TbPoll"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Резервный; основная реакция мгновенная."/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ===== Уведомления ===== -->
+          <StackPanel x:Name="PageNotify" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource H1}" Text="Уведомления"/>
+            <TextBlock Style="{StaticResource Sub}" Text="Всплывающие уведомления Windows о блокировке, разблокировке и остановленных запусках."/>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Скрывать уведомления через"/>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                  <TextBox x:Name="TbNotify" Width="110"/>
+                  <TextBlock Text="секунд" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#667085"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="0 — не показывать уведомления вообще."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</Window>
